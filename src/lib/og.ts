@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { Resvg } from '@resvg/resvg-js';
 import satori from 'satori';
 import { MIKU_CHIBI, MIKU_FULL } from './miku-ascii';
+import { LOGOS, type LogoName } from './og-logos';
 
 const require = createRequire(import.meta.url);
 const font = (file: string) => readFileSync(require.resolve(`@fontsource/inter/files/${file}`));
@@ -86,19 +87,46 @@ const img = ({ src, w, h }: { src: string; w: number; h: number }) => ({
 	props: { src, width: w, height: h, style: { flexShrink: 0 } },
 });
 
+/** ASCII art on a fixed grid: one absolutely placed glyph per cell, since Inter is not monospaced. */
+function asciiArt(art: string, maxW: number, maxH: number) {
+	const lines = art.replace(/^\n+|\s+$/g, '').split('\n');
+	const cols = Math.max(...lines.map((l) => l.length));
+	const fs = Math.min(maxW / (cols * 0.6), maxH / (lines.length * 1.25));
+	const cw = fs * 0.6;
+	const lh = fs * 1.25;
+	const glyphs = lines.flatMap((line, y) =>
+		[...line].flatMap((ch, x) =>
+			ch === ' '
+				? []
+				: [{
+						type: 'div',
+						props: {
+							style: { position: 'absolute', left: x * cw, top: y * lh, width: cw, height: lh, display: 'flex', justifyContent: 'center', fontSize: fs, lineHeight: 1.25, color: INK },
+							children: ch,
+						},
+					}],
+		),
+	);
+	return {
+		type: 'div',
+		props: { style: { position: 'relative', display: 'flex', flexShrink: 0, width: cols * cw, height: lines.length * lh }, children: glyphs },
+	};
+}
+
 /** Home: Miku alone, centered. */
 export function homeOg() {
 	return toPng(frame([img(mikuSvg(MIKU_FULL, WIDTH - 80, HEIGHT - 80))], 'center'));
 }
 
-/** Writing / project: Miku on the left, title + short description on the right. */
-export function pageOg(title: string, description: string) {
+/** Writing / project: Miku (or an ASCII logo) on the left, title + short description on the right. */
+export function pageOg(title: string, description: string, logo?: LogoName) {
 	const clamp = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
-	const titleSize = title.length > 28 ? 60 : 76;
+	const titleSize = logo ? 42 : title.length > 28 ? 50 : 64;
+	const descSize = logo ? 23 : 27;
 	return toPng(
 		frame(
 			[
-				img(mikuSvg(MIKU_CHIBI, 360, HEIGHT - 80)),
+				logo ? asciiArt(LOGOS[logo], 400, HEIGHT - 200) : img(mikuSvg(MIKU_CHIBI, 360, HEIGHT - 80)),
 				{
 					type: 'div',
 					props: {
@@ -114,7 +142,7 @@ export function pageOg(title: string, description: string) {
 							{
 								type: 'div',
 								props: {
-									style: { fontSize: 32, color: MUTED, lineHeight: 1.35 },
+									style: { fontSize: descSize, color: MUTED, lineHeight: 1.35 },
 									children: clamp(description, 150),
 								},
 							},

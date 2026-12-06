@@ -2,6 +2,7 @@
 title: Why I decided to learn Objective-C instead of Swift in 2026
 description: How C brought back the fun of programming, and why Objective-C won over Swift.
 pubDate: 2026-12-06
+og: braces
 ---
 
 For six years I have written a lot of code, always in high-level languages: JavaScript, TypeScript, PHP. I never really thought about looking elsewhere. I was settled in what I did, and my dad always told me low-level languages were probably not for me, given my level in maths. So I let the idea go.
