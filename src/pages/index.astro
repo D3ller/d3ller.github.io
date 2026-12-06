@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
 import profilePicture from "../assets/profile-picture.jpeg";
+import FormattedDate from "../components/FormattedDate.astro";
 
 import { getCollection } from "astro:content";
 
@@ -9,7 +10,7 @@ const projects = (await getCollection("project")).sort(
     (a, b) => b.data.startedDate.valueOf() - a.data.startedDate.valueOf(),
 );
 
-const blogs = (await getCollection("blog")).sort(
+const posts = (await getCollection("writing")).sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 ---
@@ -34,39 +35,47 @@ const blogs = (await getCollection("blog")).sort(
         </div>
     </div>
 
-    <div class="grid gap-16 md:gap-0 md:grid-cols-2 mt-8">
-        <div>
-            <h2 class="text-muted mb-4">Projects</h2>
+    <div class="grid gap-12 md:gap-x-10 md:grid-cols-2 mt-8 text-sm leading-5">
+        <section aria-labelledby="projects-heading">
+            <h2 id="projects-heading" class="text-muted mb-2">Projects</h2>
             {projects.length > 0 ? (
                 <ul>
                     {projects.map((project) => (
-                        <li class="mb-2">
-                            <a class="underline underline-offset-4" href={`/project/${project.id}/`}>
-                                {project.data.title}
+                        <li>
+                            <a class="flex justify-between gap-4 py-0.75 text-[#111] hover:text-muted" href={`/project/${project.id}/`}>
+                                <span>{project.data.title}</span>
+                                <span class="text-muted shrink-0">
+                                    <FormattedDate date={project.data.startedDate} format="month" />
+                                </span>
                             </a>
                         </li>
                     ))}
                 </ul>
             ) : (
-                <p class="text-sm text-muted">No projects yet.</p>
+                <p class="text-muted">No projects yet.</p>
             )}
-        </div>
+        </section>
 
-        <div>
-            <h2 class="text-muted mb-4">Blog</h2>
-            {blogs.length > 0 ? (
+        <section aria-labelledby="writing-heading">
+            <h2 id="writing-heading" class="text-muted mb-2">
+                <a href="/writing/" class="hover:text-black">Writing</a>
+            </h2>
+            {posts.length > 0 ? (
                 <ul>
-                    {blogs.map((post) => (
-                        <li class="mb-2">
-                            <a class="underline underline-offset-4 lowercase" href={`/blog/${post.id}/`}>
-                                {post.data.title}
+                    {posts.map((post) => (
+                        <li>
+                            <a class="flex justify-between gap-4 py-0.75 text-[#111] hover:text-muted" href={`/writing/${post.id}/`}>
+                                <span class="lowercase">{post.data.title}</span>
+                                <span class="text-muted shrink-0">
+                                    <FormattedDate date={post.data.pubDate} format="month" />
+                                </span>
                             </a>
                         </li>
                     ))}
                 </ul>
             ) : (
-                <p class="text-sm text-muted">No posts yet.</p>
+                <p class="text-muted">No posts yet.</p>
             )}
-        </div>
+        </section>
     </div>
 </Layout>

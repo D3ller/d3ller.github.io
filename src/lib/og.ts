@@ -91,7 +91,7 @@ export function homeOg() {
 	return toPng(frame([img(mikuSvg(MIKU_FULL, WIDTH - 80, HEIGHT - 80))], 'center'));
 }
 
-/** Blog / project: Miku on the left, title + short description on the right. */
+/** Writing / project: Miku on the left, title + short description on the right. */
 export function pageOg(title: string, description: string) {
 	const clamp = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 	const titleSize = title.length > 28 ? 60 : 76;

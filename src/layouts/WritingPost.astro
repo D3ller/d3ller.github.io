@@ -1,22 +1,22 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import FormattedDate from '../components/FormattedDate.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
 import Layout from './Layout.astro';
 
-type Props = CollectionEntry<'blog'>['data'];
+type Props = CollectionEntry<'writing'>['data'];
 
 const { title, description, pubDate, updatedDate } = Astro.props;
-const ogImage = `/og/blog/${Astro.params.slug}.png`;
+const ogImage = `/og/writing/${Astro.params.slug}.png`;
 ---
 
 <Layout title={title} description={description} ogImage={ogImage}>
 	<a href="/" class="text-sm text-muted underline underline-offset-4 hover:text-black">cd ..</a>
 
-	<article class="mt-8">
-		<header class="mb-8">
-			<h1 class="text-xl font-semibold lowercase">{title}</h1>
-			<p class="text-sm text-muted">by d3ller</p>
-			<p class="text-sm text-muted">
+	<article class="mt-8" data-article>
+		<header class="mb-4 flex items-baseline justify-between gap-4 text-sm leading-5">
+			<h1 class="font-medium lowercase text-[#111]">{title}</h1>
+			<p class="text-muted shrink-0">
 				<FormattedDate date={pubDate} />
 				{updatedDate && (
 					<span> · Updated <FormattedDate date={updatedDate} /></span>
@@ -24,8 +24,10 @@ const ogImage = `/og/blog/${Astro.params.slug}.png`;
 			</p>
 		</header>
 
-		<div class="prose prose-neutral">
+		<div class="article-body">
 			<slot />
 		</div>
 	</article>
+
+	<ReadingProgress title={title} />
 </Layout>

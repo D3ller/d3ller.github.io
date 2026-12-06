@@ -1,15 +1,17 @@
 ---
 interface Props {
 	date: Date;
+	/** `month` drops the day, for lists: "Nov 2026". */
+	format?: 'day' | 'month';
 }
 
-const { date } = Astro.props;
+const { date, format = 'day' } = Astro.props;
 ---
 
 <time datetime={date.toISOString()}>
 	{date.toLocaleDateString('en-us', {
 		year: 'numeric',
 		month: 'short',
-		day: 'numeric',
+		day: format === 'day' ? 'numeric' : undefined,
 	})}
 </time>

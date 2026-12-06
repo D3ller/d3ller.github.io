@@ -25,7 +25,7 @@ export default defineConfig({
           provider: fontProviders.google(),
           name: 'Inter',
           cssVariable: '--font-inter',
-          weights: [400, 500, 600, 700],
+          weights: ['100 900'],
           styles: ['normal'],
           fallbacks: ['sans-serif'],
       },

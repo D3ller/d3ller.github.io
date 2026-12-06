@@ -5,3 +5,109 @@
   --color-muted: #808080;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Long-form text on project and writing pages. Every level is 14px/20px: hierarchy comes from weight and spacing. */
+.article-body {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 460;
+  letter-spacing: -0.006em;
+  color: #111;
+}
+
+.article-body > * + * {
+  margin-block-start: 1rem;
+}
+
+.article-body :is(h2, h3, h4, h5) {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  scroll-margin-block-start: 2rem;
+}
+
+.article-body h2 {
+  font-weight: 560;
+  margin-block-start: 3rem;
+}
+
+.article-body h3 {
+  font-weight: 560;
+  margin-block-start: 2rem;
+}
+
+.article-body :is(h4, h5) {
+  font-weight: 500;
+  margin-block-start: 1.5rem;
+}
+
+.article-body h5 {
+  color: var(--color-muted);
+}
+
+.article-body :is(h2, h3, h4, h5) + * {
+  margin-block-start: 0.5rem;
+}
+
+.article-body a {
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+
+.article-body :is(ul, ol) {
+  padding-inline-start: 1.25rem;
+}
+
+.article-body ul {
+  list-style: disc;
+}
+
+.article-body ol {
+  list-style: decimal;
+}
+
+.article-body li + li {
+  margin-block-start: 0.25rem;
+}
+
+.article-body li::marker {
+  color: var(--color-muted);
+}
+
+.article-body blockquote {
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid #e5e5e5;
+  color: #555;
+}
+
+.article-body :not(pre) > code {
+  font-size: 0.8125rem;
+  padding: 0.0625rem 0.25rem;
+  border-radius: 0.25rem;
+  background: #f2f2f2;
+}
+
+.article-body pre {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+}
+
+.article-body :is(img, video) {
+  border-radius: 0.5rem;
+}
+
+.article-body figcaption {
+  margin-block-start: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  font-weight: 400;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.article-body hr {
+  border-color: #e5e5e5;
+  margin-block: 2rem;
+}

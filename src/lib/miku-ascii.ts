@@ -1,5 +1,5 @@
 // Hatsune Miku braille art, from https://emojicombos.com/hatsune-miku-ascii-art
-// MIKU_CHIBI: blog/project OG. MIKU_FULL: home OG.
+// MIKU_CHIBI: writing/project OG. MIKU_FULL: home OG.
 // Rendered as dots in the OG image (see src/pages/og.png.ts).
 export const MIKU_CHIBI = `
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣶⣿⣷⣶⣶⣦⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀

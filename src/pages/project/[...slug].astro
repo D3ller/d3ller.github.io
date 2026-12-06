@@ -2,6 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import FormattedDate from '../../components/FormattedDate.astro';
+import ReadingProgress from '../../components/ReadingProgress.astro';
 import Layout from '../../layouts/Layout.astro';
 
 export async function getStaticPaths() {
@@ -21,15 +22,15 @@ const { Content } = await render(project);
 <Layout title={title} description={short_description} ogImage={`/og/project/${project.id}.png`}>
 	<a href="/" class="text-sm text-muted underline underline-offset-4 hover:text-black">cd ..</a>
 
-	<article class="mt-8">
-		<header class="mb-8">
-			<h1 class="text-xl font-semibold lowercase">{title}</h1>
-			<p class="text-sm text-muted">
-				Started <FormattedDate date={startedDate} />
+	<article class="mt-8" data-article>
+		<header class="mb-4 flex items-baseline justify-between gap-4 text-sm leading-5">
+			<h1 class="font-medium lowercase text-[#111]">{title}</h1>
+			<p class="text-muted shrink-0">
+				<FormattedDate date={startedDate} />
 			</p>
 		</header>
 
-		<div class="prose prose-neutral prose-a:decoration-dotted prose-a:underline-offset-4 prose-a:font-normal">
+		<div class="article-body">
 			<Content />
 		</div>
 
@@ -43,4 +44,6 @@ const { Content } = await render(project);
 			View on GitHub
 		</a>
 	</article>
+
+	<ReadingProgress title={title} />
 </Layout>
