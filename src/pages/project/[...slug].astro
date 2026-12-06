@@ -15,7 +15,7 @@ type Props = CollectionEntry<'project'>;
 
 const project = Astro.props;
 const { title, short_description, startedDate, github_url } = project.data;
-const { Content } = await render(project);
+const { Content, headings } = await render(project);
 ---
 
 <Layout title={title} description={short_description} ogImage={`/og/project/${project.id}.png`}>
@@ -43,5 +43,5 @@ const { Content } = await render(project);
 		</a>
 	</article>
 
-	<ReadingProgress title={title} />
+	<ReadingProgress title={title} headings={headings} />
 </Layout>

@@ -1,12 +1,13 @@
 ---
+import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import FormattedDate from '../components/FormattedDate.astro';
 import ReadingProgress from '../components/ReadingProgress.astro';
 import Layout from './Layout.astro';
 
-type Props = CollectionEntry<'writing'>['data'];
+type Props = CollectionEntry<'writing'>['data'] & { headings?: MarkdownHeading[] };
 
-const { title, description, pubDate, updatedDate } = Astro.props;
+const { title, description, pubDate, updatedDate, headings } = Astro.props;
 const ogImage = `/og/writing/${Astro.params.slug}.png`;
 ---
 
@@ -29,5 +30,5 @@ const ogImage = `/og/writing/${Astro.params.slug}.png`;
 		</div>
 	</article>
 
-	<ReadingProgress title={title} />
+	<ReadingProgress title={title} headings={headings} />
 </Layout>

@@ -1,19 +1,51 @@
 ---
+import type { MarkdownHeading } from 'astro';
+
 interface Props {
 	/** Shown in the pill before the first section heading. */
 	title: string;
+	/** Headings from `render()`. The h2s become the chapter menu. */
+	headings?: MarkdownHeading[];
 }
 
-const { title } = Astro.props;
+const { title, headings = [] } = Astro.props;
+const chapters = headings.filter((heading) => heading.depth === 2);
 ---
 
-<!-- Visual aid only: the headings already give screen readers the page structure. -->
-<div class="reading-progress" data-reading-progress data-title={title} aria-hidden="true">
-	<svg class="progress-ring" viewBox="0 0 16 16" width="16" height="16">
-		<circle cx="8" cy="8" r="6" class="progress-ring-track" />
-		<circle cx="8" cy="8" r="6" class="progress-ring-value" data-ring />
-	</svg>
-	<span class="label" data-label></span>
+<div class="reading-progress" data-reading-progress data-title={title}>
+	{chapters.length > 0 ? (
+		<nav aria-label="Chapters">
+			<ol id="chapters-menu" class="chapters" data-menu>
+				{chapters.map((chapter) => (
+					<li>
+						<a href={`#${chapter.slug}`} data-chapter={chapter.slug}>{chapter.text}</a>
+					</li>
+				))}
+			</ol>
+			<button
+				type="button"
+				class="pill"
+				aria-label="Chapters"
+				aria-expanded="false"
+				aria-controls="chapters-menu"
+				data-pill
+			>
+				<svg class="progress-ring" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+					<circle cx="8" cy="8" r="6" class="progress-ring-track" />
+					<circle cx="8" cy="8" r="6" class="progress-ring-value" data-ring />
+				</svg>
+				<span class="label" data-label aria-hidden="true"></span>
+			</button>
+		</nav>
+	) : (
+		<div class="pill" aria-hidden="true" data-pill>
+			<svg class="progress-ring" viewBox="0 0 16 16" width="16" height="16">
+				<circle cx="8" cy="8" r="6" class="progress-ring-track" />
+				<circle cx="8" cy="8" r="6" class="progress-ring-value" data-ring />
+			</svg>
+			<span class="label" data-label></span>
+		</div>
+	)}
 </div>
 
 <style>
@@ -22,21 +54,9 @@ const { title } = Astro.props;
 		inset-block-end: 1.5rem;
 		inset-inline-start: 50%;
 		z-index: 50;
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		block-size: 2rem;
-		padding-inline: 0.5rem 0.875rem;
-		border-radius: 999px;
-		background: #fdfdfc;
-		box-shadow:
-			0 0 0 0.5px rgb(0 0 0 / 0.07),
-			0 1px 2px rgb(0 0 0 / 0.04),
-			0 6px 14px -4px rgb(0 0 0 / 0.07);
 		font-size: 0.8125rem;
 		font-weight: 490;
 		color: rgb(18 18 18 / 0.82);
-		pointer-events: none;
 		transform: translate(-50%, calc(100% + 2rem));
 		visibility: hidden;
 		transition:
@@ -49,11 +69,116 @@ const { title } = Astro.props;
 		visibility: visible;
 	}
 
+	.pill,
+	.chapters {
+		background: #fdfdfc;
+		box-shadow:
+			0 0 0 0.5px rgb(0 0 0 / 0.07),
+			0 1px 2px rgb(0 0 0 / 0.04),
+			0 6px 14px -4px rgb(0 0 0 / 0.07);
+	}
+
 	@media (prefers-reduced-transparency: no-preference) {
-		.reading-progress {
+		.pill,
+		.chapters {
 			background: rgb(253 253 252 / 0.7);
 			backdrop-filter: blur(12px) saturate(1.8);
 		}
+	}
+
+	.pill {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		block-size: 2rem;
+		padding-inline: 0.5rem 0.875rem;
+		border-radius: 999px;
+		color: inherit;
+		font: inherit;
+	}
+
+	button.pill {
+		cursor: pointer;
+	}
+
+	button.pill:focus-visible {
+		outline: 2px solid #111;
+		outline-offset: 2px;
+	}
+
+	/* Four chapters fit, the rest scroll. A chapter row is 1.625rem tall. */
+	.chapters {
+		position: absolute;
+		inset-block-end: calc(100% + 0.5rem);
+		inset-inline-start: 50%;
+		min-inline-size: 12rem;
+		max-inline-size: min(20rem, 90vw);
+		max-block-size: calc(4 * 1.625rem + 0.75rem);
+		padding: 0.375rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: none;
+		border-radius: 1rem;
+		transform: translate(-50%, 0.5rem) scale(0.96);
+		transform-origin: bottom center;
+		opacity: 0;
+		visibility: hidden;
+		transition:
+			opacity 0.2s ease-out,
+			transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+			visibility 0.3s;
+	}
+
+	.reading-progress[data-open] .chapters {
+		transform: translate(-50%, 0) scale(1);
+		opacity: 1;
+		visibility: visible;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.chapters,
+		.reading-progress[data-open] .chapters {
+			transform: translate(-50%, 0);
+		}
+	}
+
+	.chapters a {
+		position: relative;
+		display: block;
+		padding: 0.25rem 0.625rem 0.25rem 1.875rem;
+		border-radius: 0.875rem;
+		line-height: 1.125rem;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		color: rgb(18 18 18 / 0.5);
+		transition: color 0.13s ease-out;
+	}
+
+	.chapters a:hover {
+		color: #111;
+		background: rgb(0 0 0 / 0.04);
+	}
+
+	.chapters a:focus-visible {
+		outline: 2px solid #111;
+		outline-offset: -2px;
+	}
+
+	.chapters a[aria-current='true'] {
+		color: #111;
+	}
+
+	.chapters a[aria-current='true']::before {
+		content: '';
+		position: absolute;
+		inset-inline-start: 0.75rem;
+		inset-block-start: 50%;
+		inline-size: 0.375rem;
+		block-size: 0.375rem;
+		border-radius: 50%;
+		background: currentColor;
+		transform: translateY(-50%);
 	}
 
 	.progress-ring {
@@ -85,6 +210,7 @@ const { title } = Astro.props;
 		line-height: 1.125rem;
 		overflow: hidden;
 		white-space: pre;
+		text-align: start;
 		transition: inline-size 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 	}
 
@@ -128,12 +254,15 @@ const { title } = Astro.props;
 </style>
 
 <script>
-	const pill = document.querySelector<HTMLElement>('[data-reading-progress]');
+	const root = document.querySelector<HTMLElement>('[data-reading-progress]');
 	const article = document.querySelector<HTMLElement>('[data-article]');
 
-	if (pill && article) {
-		const ring = pill.querySelector<SVGCircleElement>('[data-ring]')!;
-		const label = pill.querySelector<HTMLElement>('[data-label]')!;
+	if (root && article) {
+		const pill = root.querySelector<HTMLElement>('[data-pill]')!;
+		const ring = root.querySelector<SVGCircleElement>('[data-ring]')!;
+		const label = root.querySelector<HTMLElement>('[data-label]')!;
+		const menu = root.querySelector<HTMLElement>('[data-menu]');
+		const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-chapter]')];
 		const header = article.querySelector('header');
 		const headings = [...article.querySelectorAll<HTMLElement>('.article-body h2')];
 		const circumference = 2 * Math.PI * 6;
@@ -173,23 +302,60 @@ const { title } = Astro.props;
 			label.style.inlineSize = `${word.offsetWidth}px`;
 		};
 
+		const setOpen = (open: boolean) => {
+			if (!menu) return;
+			root.toggleAttribute('data-open', open);
+			pill.setAttribute('aria-expanded', String(open));
+			if (open) {
+				const active = links.find((link) => link.getAttribute('aria-current') === 'true');
+				if (active) menu.scrollTop = active.offsetTop - menu.clientHeight / 2 + active.offsetHeight / 2;
+			}
+		};
+
 		const update = () => {
 			const scrollable = document.documentElement.scrollHeight - innerHeight;
 			const progress = scrollable > 0 ? Math.min(Math.max(scrollY / scrollable, 0), 1) : 1;
 			ring.style.strokeDashoffset = String(circumference * (1 - progress));
 
-			// The section whose heading last crossed the upper third of the viewport.
+			// The section whose heading last crossed the upper third of the viewport. At the bottom of the page
+			// the last headings may never reach that line, so the last one wins once it is on screen.
 			const line = innerHeight / 3;
-			const active = headings.filter((h) => h.getBoundingClientRect().top <= line).at(-1);
-			setLabel(active?.textContent?.trim() || pill.dataset.title || '');
+			const atBottom = progress >= 0.999;
+			const active = headings
+				.filter((h) => h.getBoundingClientRect().top <= (atBottom ? innerHeight : line))
+				.at(-1);
+			setLabel(active?.textContent?.trim() || root.dataset.title || '');
+
+			for (const link of links) {
+				if (active && link.dataset.chapter === active.id) link.setAttribute('aria-current', 'true');
+				else link.removeAttribute('aria-current');
+			}
 		};
 
 		if (header) {
 			new IntersectionObserver(([entry]) => {
-				pill.toggleAttribute('data-visible', !entry.isIntersecting && entry.boundingClientRect.top < 0);
+				const visible = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+				root.toggleAttribute('data-visible', visible);
+				if (!visible) setOpen(false);
 			}).observe(header);
 		} else {
-			pill.toggleAttribute('data-visible', true);
+			root.toggleAttribute('data-visible', true);
+		}
+
+		if (menu) {
+			pill.addEventListener('click', () => setOpen(!root.hasAttribute('data-open')));
+			menu.addEventListener('click', (event) => {
+				if ((event.target as Element).closest('a')) setOpen(false);
+			});
+			document.addEventListener('click', (event) => {
+				if (!root.contains(event.target as Node)) setOpen(false);
+			});
+			document.addEventListener('keydown', (event) => {
+				if (event.key === 'Escape' && root.hasAttribute('data-open')) {
+					setOpen(false);
+					pill.focus();
+				}
+			});
 		}
 
 		let frame = 0;

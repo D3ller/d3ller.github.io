@@ -6,6 +6,12 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 /* Long-form text on project and writing pages. Every level is 14px/20px: hierarchy comes from weight and spacing. */
 .article-body {
   font-size: 0.875rem;
