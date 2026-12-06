@@ -13,6 +13,16 @@ const projects = (await getCollection("project")).sort(
 const posts = (await getCollection("writing")).sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+
+// The home lists the latest few; the rest live on /project and /writing.
+const HOME_LIMIT = 4;
+
+// Livinweb was two contracts (Apr–Aug 2025, Nov 2025–Feb 2026), shown as one line.
+const work = [
+    { company: "Karibsen", role: "Founder", dates: "2024 – Present" },
+    { company: "Livinweb", role: "Full Stack Developer", dates: "2025 – 2026" },
+    { company: "TADAAAM Studio", role: "Front-end Developer", dates: "2024" },
+];
 ---
 
 <Layout>
@@ -35,12 +45,28 @@ const posts = (await getCollection("writing")).sort(
         </div>
     </div>
 
-    <div class="grid gap-12 md:gap-x-10 md:grid-cols-2 mt-8 text-sm leading-5">
+    <section aria-labelledby="work-heading" class="mt-8 text-sm leading-5">
+        <h2 id="work-heading" class="text-muted mb-2">Work</h2>
+        <ul>
+            {work.map((job) => (
+                <li class="flex justify-between gap-4 py-0.75">
+                    <span class="text-[#111]">
+                        {job.company}<span class="text-muted">, {job.role}</span>
+                    </span>
+                    <span class="text-muted shrink-0">{job.dates}</span>
+                </li>
+            ))}
+        </ul>
+    </section>
+
+    <div class="grid gap-12 md:gap-x-10 md:grid-cols-2 mt-12 text-sm leading-5">
         <section aria-labelledby="projects-heading">
-            <h2 id="projects-heading" class="text-muted mb-2">Projects</h2>
+            <h2 id="projects-heading" class="text-muted mb-2">
+                <a href="/project/" class="hover:text-black">Projects</a>
+            </h2>
             {projects.length > 0 ? (
                 <ul>
-                    {projects.map((project) => (
+                    {projects.slice(0, HOME_LIMIT).map((project) => (
                         <li>
                             <a class="flex justify-between gap-4 py-0.75 text-[#111] hover:text-muted" href={`/project/${project.id}/`}>
                                 <span>{project.data.title}</span>
@@ -54,6 +80,9 @@ const posts = (await getCollection("writing")).sort(
             ) : (
                 <p class="text-muted">No projects yet.</p>
             )}
+            {projects.length > HOME_LIMIT && (
+                <a href="/project/" aria-describedby="projects-heading" class="inline-block mt-2 text-muted underline underline-offset-4 hover:text-black">Read more</a>
+            )}
         </section>
 
         <section aria-labelledby="writing-heading">
@@ -62,7 +91,7 @@ const posts = (await getCollection("writing")).sort(
             </h2>
             {posts.length > 0 ? (
                 <ul>
-                    {posts.map((post) => (
+                    {posts.slice(0, HOME_LIMIT).map((post) => (
                         <li>
                             <a class="flex justify-between gap-4 py-0.75 text-[#111] hover:text-muted" href={`/writing/${post.id}/`}>
                                 <span class="lowercase">{post.data.title}</span>
@@ -75,6 +104,9 @@ const posts = (await getCollection("writing")).sort(
                 </ul>
             ) : (
                 <p class="text-muted">No posts yet.</p>
+            )}
+            {posts.length > HOME_LIMIT && (
+                <a href="/writing/" aria-describedby="writing-heading" class="inline-block mt-2 text-muted underline underline-offset-4 hover:text-black">Read more</a>
             )}
         </section>
     </div>

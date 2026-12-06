@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Layout from '../../layouts/Layout.astro';
+
+const projects = (await getCollection('project')).sort(
+	(a, b) => b.data.startedDate.valueOf() - a.data.startedDate.valueOf(),
+);
+---
+
+<Layout title="Projects">
+	<a href="/" class="text-sm text-muted underline underline-offset-4 hover:text-black">cd ..</a>
+
+	<h1 class="text-sm leading-5 font-medium mt-8 mb-4">Projects</h1>
+
+	{projects.length > 0 ? (
+		<ul class="text-sm leading-5">
+			{projects.map((project) => (
+				<li>
+					<a class="flex justify-between gap-4 py-0.75 text-[#111] hover:text-muted" href={`/project/${project.id}/`}>
+						<span>{project.data.title}</span>
+						<span class="text-muted shrink-0">
+							<FormattedDate date={project.data.startedDate} format="month" />
+						</span>
+					</a>
+				</li>
+			))}
+		</ul>
+	) : (
+		<p class="text-sm text-muted">No projects yet.</p>
+	)}
+</Layout>
