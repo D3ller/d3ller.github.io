@@ -1,0 +1,205 @@
+---
+interface Props {
+	/** Shown in the pill before the first section heading. */
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!-- Visual aid only: the headings already give screen readers the page structure. -->
+<div class="reading-progress" data-reading-progress data-title={title} aria-hidden="true">
+	<svg class="progress-ring" viewBox="0 0 16 16" width="16" height="16">
+		<circle cx="8" cy="8" r="6" class="progress-ring-track" />
+		<circle cx="8" cy="8" r="6" class="progress-ring-value" data-ring />
+	</svg>
+	<span class="label" data-label></span>
+</div>
+
+<style>
+	.reading-progress {
+		position: fixed;
+		inset-block-end: 1.5rem;
+		inset-inline-start: 50%;
+		z-index: 50;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		block-size: 2rem;
+		padding-inline: 0.5rem 0.875rem;
+		border-radius: 999px;
+		background: #fdfdfc;
+		box-shadow:
+			0 0 0 0.5px rgb(0 0 0 / 0.07),
+			0 1px 2px rgb(0 0 0 / 0.04),
+			0 6px 14px -4px rgb(0 0 0 / 0.07);
+		font-size: 0.8125rem;
+		font-weight: 490;
+		color: rgb(18 18 18 / 0.82);
+		pointer-events: none;
+		transform: translate(-50%, calc(100% + 2rem));
+		visibility: hidden;
+		transition:
+			transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+			visibility 0.52s;
+	}
+
+	.reading-progress[data-visible] {
+		transform: translate(-50%, 0);
+		visibility: visible;
+	}
+
+	@media (prefers-reduced-transparency: no-preference) {
+		.reading-progress {
+			background: rgb(253 253 252 / 0.7);
+			backdrop-filter: blur(12px) saturate(1.8);
+		}
+	}
+
+	.progress-ring {
+		flex: none;
+		transform: rotate(-90deg);
+	}
+
+	.progress-ring circle {
+		fill: none;
+		stroke-width: 2;
+	}
+
+	.progress-ring-track {
+		stroke: rgb(0 0 0 / 0.16);
+	}
+
+	.progress-ring-value {
+		stroke: #111;
+		stroke-linecap: round;
+		stroke-dasharray: 37.7;
+		stroke-dashoffset: 37.7;
+	}
+
+	.label {
+		position: relative;
+		display: block;
+		max-inline-size: 60vw;
+		block-size: 1.125rem;
+		line-height: 1.125rem;
+		overflow: hidden;
+		white-space: pre;
+		transition: inline-size 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.label :global(.word) {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-start: 0;
+	}
+
+	.label :global(.letter) {
+		display: inline-block;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.label :global(.word[data-state='enter'] .letter) {
+			animation: letter-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+			animation-delay: calc(var(--i) * 14ms);
+		}
+
+		.label :global(.word[data-state='leave'] .letter) {
+			animation: letter-out 0.3s cubic-bezier(0.4, 0, 1, 1) both;
+			animation-delay: calc(var(--i) * 10ms);
+		}
+	}
+
+	@keyframes letter-in {
+		from {
+			opacity: 0;
+			filter: blur(4px);
+			transform: translateY(0.4em);
+		}
+	}
+
+	@keyframes letter-out {
+		to {
+			opacity: 0;
+			filter: blur(4px);
+			transform: translateY(-0.4em);
+		}
+	}
+</style>
+
+<script>
+	const pill = document.querySelector<HTMLElement>('[data-reading-progress]');
+	const article = document.querySelector<HTMLElement>('[data-article]');
+
+	if (pill && article) {
+		const ring = pill.querySelector<SVGCircleElement>('[data-ring]')!;
+		const label = pill.querySelector<HTMLElement>('[data-label]')!;
+		const header = article.querySelector('header');
+		const headings = [...article.querySelectorAll<HTMLElement>('.article-body h2')];
+		const circumference = 2 * Math.PI * 6;
+		const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+		let current = '';
+
+		const setLabel = (text: string) => {
+			if (text === current) return;
+			current = text;
+
+			const word = document.createElement('span');
+			word.className = 'word';
+			[...text].forEach((char, i) => {
+				const letter = document.createElement('span');
+				letter.className = 'letter';
+				letter.style.setProperty('--i', String(i));
+				letter.textContent = char;
+				word.append(letter);
+			});
+
+			const previous = label.querySelector<HTMLElement>('.word:not([data-state="leave"])');
+			const animate = previous !== null && !reducedMotion.matches;
+
+			if (previous) {
+				if (animate) {
+					previous.dataset.state = 'leave';
+					previous.addEventListener('animationend', () => previous.remove(), { once: true });
+					setTimeout(() => previous.remove(), 600);
+				} else {
+					previous.remove();
+				}
+			}
+
+			if (animate) word.dataset.state = 'enter';
+			label.append(word);
+			label.style.inlineSize = `${word.offsetWidth}px`;
+		};
+
+		const update = () => {
+			const scrollable = document.documentElement.scrollHeight - innerHeight;
+			const progress = scrollable > 0 ? Math.min(Math.max(scrollY / scrollable, 0), 1) : 1;
+			ring.style.strokeDashoffset = String(circumference * (1 - progress));
+
+			// The section whose heading last crossed the upper third of the viewport.
+			const line = innerHeight / 3;
+			const active = headings.filter((h) => h.getBoundingClientRect().top <= line).at(-1);
+			setLabel(active?.textContent?.trim() || pill.dataset.title || '');
+		};
+
+		if (header) {
+			new IntersectionObserver(([entry]) => {
+				pill.toggleAttribute('data-visible', !entry.isIntersecting && entry.boundingClientRect.top < 0);
+			}).observe(header);
+		} else {
+			pill.toggleAttribute('data-visible', true);
+		}
+
+		let frame = 0;
+		const schedule = () => {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(update);
+		};
+
+		addEventListener('scroll', schedule, { passive: true });
+		addEventListener('resize', schedule);
+		update();
+	}
+</script>
