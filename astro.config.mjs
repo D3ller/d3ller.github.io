@@ -12,7 +12,7 @@ import icon from 'astro-icon';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://d3ller.github.io',
+  site: 'https://blog.molly.moe',
   integrations: [
     mdx(),
     // /history is unlisted: keep it out of the sitemap.

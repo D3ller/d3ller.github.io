@@ -1,6 +1,6 @@
 # portfolio
 
-My portfolio and blog, built with Astro and Tailwind. Live at [d3ller.github.io](https://d3ller.github.io).
+My portfolio and blog, built with Astro and Tailwind. Live at [blog.molly.moe](https://blog.molly.moe).
 
 ## Usage
 
