@@ -1,24 +1,37 @@
 ---
-import { Icon } from 'astro-icon/components';
+import PixelIcon from './PixelIcon.astro';
+import PixelText from './PixelText.astro';
 ---
 
-<footer class="border-t border-[#cccccc]/30 mt-10 py-2 flex items-center justify-between">
-	<a href="https://ko-fi.com/d3ller" class="text-sm text-muted hover:text-black">
-		Buy me a canelé
+<footer class="mt-12 flex flex-wrap items-center justify-between gap-4">
+	<a href="https://ko-fi.com/d3ller" class="canele">
+		<PixelText label="Buy me a canelé" frames={["buy me a canelé"]} face="bubble" size={25} halo={1} px={[1.5, 2]} variant="bubble" />
 	</a>
 
-	<div class="flex items-center gap-3 text-muted">
-		<a href="https://github.com/d3ller" target="_blank" rel="noopener" class="hover:text-black">
+	<div class="flex items-center gap-3">
+		<a href="https://github.com/d3ller" target="_blank" rel="noopener">
 			<span class="sr-only">GitHub</span>
-			<Icon name="mingcute:github-line" class="size-5" aria-hidden="true" />
+			<PixelIcon name="github-line" />
 		</a>
-		<a href="https://bsky.app/profile/d3ller.bsky.social" target="_blank" rel="noopener" class="hover:text-black">
+		<a href="https://bsky.app/profile/d3ller.bsky.social" target="_blank" rel="noopener">
 			<span class="sr-only">Bluesky</span>
-			<Icon name="mingcute:bluesky-social-line" class="size-5" aria-hidden="true" />
+			<PixelIcon name="bluesky-social-line" />
 		</a>
-		<a href="/rss.xml" class="hover:text-black">
+		<a href="/rss.xml">
 			<span class="sr-only">RSS feed</span>
-			<Icon name="mingcute:rss-line" class="size-5" aria-hidden="true" />
+			<PixelIcon name="rss-2-line" />
 		</a>
 	</div>
 </footer>
+
+<style>
+	.canele {
+		transition: rotate 0.2s ease-out;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.canele:hover {
+			rotate: -3deg;
+		}
+	}
+</style>

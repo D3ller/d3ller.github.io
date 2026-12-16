@@ -1,7 +1,9 @@
 ---
 import { Image } from 'astro:assets';
-import { Icon } from 'astro-icon/components';
 import { getCollection, render } from 'astro:content';
+import PixelIcon from '../../components/PixelIcon.astro';
+import PixelText from '../../components/PixelText.astro';
+import Roll from '../../components/Roll.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Layout from '../../layouts/Layout.astro';
 
@@ -21,23 +23,23 @@ const startsYear = (index: number) =>
 // Dot style per status: filled for finished, outlined for in progress, faded for abandoned,
 // faded and filled for declined (pitched to someone who never went ahead).
 const dot = {
-	finished: 'bg-black border-black',
-	'in progress': 'bg-white border-black',
+	finished: 'bg-hot border-hot',
+	'in progress': 'bg-white border-hot',
 	abandoned: 'bg-white border-muted',
 	declined: 'bg-muted border-muted',
 };
 ---
 
 <Layout title="History" description="Everything I have built, finished or not." noindex>
-	<a href="/" class="text-sm text-muted underline underline-offset-4 hover:text-black">cd ..</a>
+	<a href="/" class="link text-sm">cd ..</a>
 
-	<h1 class="text-xl font-semibold mt-8">History</h1>
-	<p class="text-sm text-muted mb-10">Everything I have built, finished or not.</p>
+	<h1 class="mt-6"><PixelText label="History" frames={["hist0ry", "HIStory", "history"]} face="gothic" size={22} halo={1} px={[1.5, 2.75]} /></h1>
+	<p class="text-sm text-muted mt-2 mb-4">Everything I have built, finished or not.</p>
 
 	{years.length > 1 && (
 		<nav
 			aria-label="Years"
-			class="hidden lg:block fixed top-20 left-[calc(50%-17.5rem-7rem)] w-20"
+			class="hidden lg:block fixed top-20 left-[calc(50%-20rem-5rem)] w-20"
 			data-year-nav
 		>
 			<ul class="relative space-y-1 text-sm">
@@ -47,7 +49,7 @@ const dot = {
 						<a
 							href={`#year-${year}`}
 							data-year={year}
-							class="year-link inline-block text-muted hover:text-black aria-[current=true]:text-black aria-[current=true]:font-medium"
+							class="year-link inline-block text-muted hover:text-link aria-[current=true]:text-ink aria-[current=true]:font-medium"
 						>
 							{year}
 						</a>
@@ -58,50 +60,54 @@ const dot = {
 	)}
 
 	{entries.length > 0 ? (
-		<ol class="relative border-l border-neutral-200 ml-1" data-history>
-			{entries.map(({ id, data, Content }, index) => (
-				<li id={id} class="relative pl-8 pb-14 last:pb-0">
-					{startsYear(index) && (
-						<span
-							id={`year-${data.startedDate.getFullYear()}`}
-							data-year-start={data.startedDate.getFullYear()}
-							class="absolute top-0 scroll-mt-20"
-							aria-hidden="true"
-						/>
-					)}
-					<span
-						class:list={['absolute -left-[5px] top-1.5 size-[9px] rounded-full border', dot[data.status]]}
-						aria-hidden="true"
-					/>
+		<Roll dates={entries.map(({ data }) => data.startedDate)}>
+			<div class="sheet">
+				<ol class="relative border-l border-halo ml-1" data-history>
+					{entries.map(({ id, data, Content }, index) => (
+						<li id={id} class="relative pl-8 pb-14 last:pb-0">
+							{startsYear(index) && (
+								<span
+									id={`year-${data.startedDate.getFullYear()}`}
+									data-year-start={data.startedDate.getFullYear()}
+									class="absolute top-0 scroll-mt-20"
+									aria-hidden="true"
+								/>
+							)}
+							<span
+								class:list={['absolute -left-[5px] top-1.5 size-[9px] rounded-full border', dot[data.status]]}
+								aria-hidden="true"
+							/>
 
-					<p class="text-sm text-muted">
-						<FormattedDate date={data.startedDate} /> · {data.status}{data.draft && ' · draft'}
-					</p>
-					<h2 class="font-semibold lowercase mt-1">{data.title}</h2>
-					<p class="text-sm text-muted">{data.short_description}</p>
+							<p class="text-sm text-muted">
+								<FormattedDate date={data.startedDate} /> · {data.status}{data.draft && ' · draft'}
+							</p>
+							<h2 class="font-semibold lowercase mt-1">{data.title}</h2>
+							<p class="text-sm text-muted">{data.short_description}</p>
 
-					{data.cover && (
-						<Image src={data.cover} alt="" class="mt-4 w-full rounded-lg" width={1120} />
-					)}
+							{data.cover && (
+								<Image src={data.cover} alt="" class="mt-4 w-full rounded-lg" width={1120} />
+							)}
 
-					<div class="prose prose-neutral prose-sm mt-4 prose-a:decoration-dotted prose-a:underline-offset-4 prose-a:font-normal prose-img:rounded-lg prose-video:rounded-lg">
-						<Content />
-					</div>
+							<div class="prose prose-neutral prose-sm mt-4 prose-a:decoration-dotted prose-a:underline-offset-4 prose-a:font-normal prose-img:rounded-lg prose-video:rounded-lg">
+								<Content />
+							</div>
 
-					{data.github_url && (
-						<a
-							href={data.github_url}
-							target="_blank"
-							rel="noopener"
-							class="mt-4 inline-flex items-center gap-1 text-sm text-muted underline underline-offset-4 hover:text-black"
-						>
-							<Icon name="mingcute:github-line" class="size-4" aria-hidden="true" />
-							View on GitHub
-						</a>
-					)}
-				</li>
-			))}
-		</ol>
+							{data.github_url && (
+								<a
+									href={data.github_url}
+									target="_blank"
+									rel="noopener"
+									class="mt-4 inline-flex items-center gap-1 text-sm link"
+								>
+									<PixelIcon name="github-line" px={[1, 1.125]} />
+									View on GitHub
+								</a>
+							)}
+						</li>
+					))}
+				</ol>
+			</div>
+		</Roll>
 	) : (
 		<p class="text-sm text-muted">Nothing here yet.</p>
 	)}
@@ -121,7 +127,7 @@ const dot = {
 		top: 0;
 		width: 2px;
 		height: 1.25rem;
-		background: #000;
+		background: var(--color-hot);
 		border-radius: 1px;
 		opacity: 0;
 		transform: translateY(var(--indicator-y, 0));
@@ -157,7 +163,7 @@ const dot = {
 		position: absolute;
 		inset: auto 0 0 0;
 		height: 10rem;
-		background: linear-gradient(to top, #fff 15%, transparent);
+		background: linear-gradient(to top, #f1f1ef 15%, transparent);
 		pointer-events: none;
 	}
 	.tall-image > img {
@@ -185,7 +191,7 @@ const dot = {
 
 		const button = document.createElement('button');
 		button.type = 'button';
-		button.className = 'mt-2 text-sm text-muted underline underline-offset-4 hover:text-black';
+		button.className = 'mt-2 text-sm link';
 		button.textContent = 'View more';
 		button.setAttribute('aria-expanded', 'false');
 		wrapper.after(button);

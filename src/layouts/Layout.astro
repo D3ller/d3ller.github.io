@@ -21,6 +21,7 @@ const { title = SITE_TITLE, description = SITE_DESCRIPTION, noindex = false, ogI
 		<BaseHead title={title} description={description} noindex={noindex} ogImage={ogImage} />
 	</head>
 	<body>
+		<div class="checker" aria-hidden="true"></div>
 		<Default>
 			<slot />
 			<Footer />

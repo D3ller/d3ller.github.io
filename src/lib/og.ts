@@ -2,155 +2,94 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { Resvg } from '@resvg/resvg-js';
 import satori from 'satori';
-import { MIKU_CHIBI, MIKU_FULL } from './miku-ascii';
-import { LOGOS, type LogoName } from './og-logos';
+import sharp from 'sharp';
+import checker from '../assets/checker.svg?raw';
+import { pixelText, type PixelArt } from './pixel-art';
 
 const require = createRequire(import.meta.url);
 const font = (file: string) => readFileSync(require.resolve(`@fontsource/inter/files/${file}`));
 
 const WIDTH = 1200;
 const HEIGHT = 630;
-const BG = '#ffffff';
-const INK = '#000000';
-const MUTED = '#808080';
 
-// Braille dot bit -> [column, row] inside a 2x4 cell.
-const DOTS: [number, number, number][] = [
-	[0, 0, 0x01], [0, 1, 0x02], [0, 2, 0x04], [1, 0, 0x08],
-	[1, 1, 0x10], [1, 2, 0x20], [0, 3, 0x40], [1, 3, 0x80],
-];
+// Same values as the theme in global.css, which satori cannot read.
+const HOT = '#ff1f98';
+const HALO = '#fcb4d8';
+const ECHO = '#fbd3e7';
+const SHADOW = '0 14px 28px rgba(70, 20, 45, 0.3)';
 
-/** Braille art -> SVG dots, cropped to the drawn pixels and fitted in a box. */
-function mikuSvg(art: string, maxW: number, maxH: number) {
-	// Collect lit dots as [x, y] in dot units.
-	const pts: [number, number][] = [];
-	art.split('\n').forEach((line, ly) => {
-		[...line].forEach((ch, lx) => {
-			const bits = ch.codePointAt(0)! - 0x2800;
-			if (bits <= 0 || bits > 0xff) return;
-			for (const [dx, dy, mask] of DOTS) if (bits & mask) pts.push([lx * 2 + dx, ly * 4 + dy]);
-		});
-	});
+type Style = Record<string, string | number>;
+type Node = { type: string; props: Record<string, unknown> };
 
-	const minX = Math.min(...pts.map((p) => p[0]));
-	const maxX = Math.max(...pts.map((p) => p[0]));
-	const minY = Math.min(...pts.map((p) => p[1]));
-	const maxY = Math.max(...pts.map((p) => p[1]));
-	const cols = maxX - minX + 1;
-	const rows = maxY - minY + 1;
-	const step = Math.min(maxW / cols, maxH / rows);
-	const w = Math.round(cols * step);
-	const h = Math.round(rows * step);
-	const r = (step * 0.46).toFixed(2);
+const box = (style: Style, children?: Node | Node[] | string): Node => ({
+	type: 'div',
+	props: { style: { display: 'flex', ...style }, children },
+});
 
-	const circles = pts
-		.map(([x, y]) => `<circle cx="${((x - minX + 0.5) * step).toFixed(2)}" cy="${((y - minY + 0.5) * step).toFixed(2)}" r="${r}"/>`)
-		.join('');
-	const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><g fill="${INK}">${circles}</g></svg>`;
-	return { src: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`, w, h };
+const svgImage = (svg: string, width: number, height: number, style: Style = {}): Node => ({
+	type: 'img',
+	props: { src: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`, width, height, style: { flexShrink: 0, ...style } },
+});
+
+/** Pixel art blown up to `px` screen pixels per grid pixel. */
+function pixels(art: PixelArt, px: [number, number], style?: Style) {
+	const w = Math.round(art.width * px[0]);
+	const h = Math.round(art.height * px[1]);
+	const layer = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`;
+	return svgImage(
+		`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${art.width} ${art.height}" preserveAspectRatio="none" shape-rendering="crispEdges">${
+			layer(art.echo, ECHO) + layer(art.halo, HALO) + layer(art.core, HOT)
+		}</svg>`,
+		w,
+		h,
+		style,
+	);
 }
 
-async function toPng(root: object) {
+// From the darkest tone of the profile picture to the lightest: up to which grey, and the RGB it becomes.
+const TONES: [number, number[]][] = [
+	[64, [255, 31, 152]],
+	[128, [254, 106, 184]],
+	[205, [252, 180, 216]],
+	[256, [255, 255, 255]],
+];
+
+/** The profile picture in the colors of the lettering, `grid` pixels wide, on a tilted card. */
+async function portrait(size: number, grid: number) {
+	const greys = await sharp('src/assets/profile-picture.jpeg').resize(grid, grid).greyscale().raw().toBuffer();
+	const rgb = Buffer.from([...greys].flatMap((grey) => TONES.find(([max]) => grey < max)![1]));
+	const png = await sharp(rgb, { raw: { width: grid, height: grid, channels: 3 } })
+		.resize(size, size, { kernel: 'nearest' })
+		.png()
+		.toBuffer();
+	return box({ flexShrink: 0, padding: 10, background: '#fff', boxShadow: SHADOW, transform: 'rotate(-3deg)' }, [
+		{ type: 'img', props: { src: `data:image/png;base64,${png.toString('base64')}`, width: size, height: size } },
+	]);
+}
+
+/** Lays `children` out in a row over the checkerboard. */
+async function toPng(layout: Style, children: Node[]) {
+	const tile = HEIGHT + 40;
+	const root = box({ position: 'relative', width: '100%', height: '100%', fontFamily: 'Inter' }, [
+		...[0, tile].map((left) => svgImage(checker, tile, tile, { position: 'absolute', left, top: 0 })),
+		// Positioned too: satori paints positioned elements last, the checker would cover it.
+		box({ position: 'absolute', top: 0, left: 0, width: WIDTH, height: HEIGHT, boxSizing: 'border-box', alignItems: 'center', ...layout }, children),
+	]);
 	const svg = await satori(root as any, {
 		width: WIDTH,
 		height: HEIGHT,
-		fonts: [
-			{ name: 'Inter', data: font('inter-latin-400-normal.woff'), weight: 400, style: 'normal' },
-			{ name: 'Inter', data: font('inter-latin-600-normal.woff'), weight: 600, style: 'normal' },
-		],
+		fonts: [{ name: 'Inter', data: font('inter-latin-400-normal.woff'), weight: 400, style: 'normal' }],
 	});
 	return new Response(new Uint8Array(new Resvg(svg).render().asPng()), {
 		headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000, immutable' },
 	});
 }
 
-const frame = (children: object[], justifyContent: string) => ({
-	type: 'div',
-	props: {
-		style: {
-			width: '100%',
-			height: '100%',
-			boxSizing: 'border-box',
-			display: 'flex',
-			alignItems: 'center',
-			justifyContent,
-			padding: '40px 80px',
-			background: BG,
-			fontFamily: 'Inter',
-		},
-		children,
-	},
-});
-
-const img = ({ src, w, h }: { src: string; w: number; h: number }) => ({
-	type: 'img',
-	props: { src, width: w, height: h, style: { flexShrink: 0 } },
-});
-
-/** ASCII art on a fixed grid: one absolutely placed glyph per cell, since Inter is not monospaced. */
-function asciiArt(art: string, maxW: number, maxH: number) {
-	const lines = art.replace(/^\n+|\s+$/g, '').split('\n');
-	const cols = Math.max(...lines.map((l) => l.length));
-	const fs = Math.min(maxW / (cols * 0.6), maxH / (lines.length * 1.25));
-	const cw = fs * 0.6;
-	const lh = fs * 1.25;
-	const glyphs = lines.flatMap((line, y) =>
-		[...line].flatMap((ch, x) =>
-			ch === ' '
-				? []
-				: [{
-						type: 'div',
-						props: {
-							style: { position: 'absolute', left: x * cw, top: y * lh, width: cw, height: lh, display: 'flex', justifyContent: 'center', fontSize: fs, lineHeight: 1.25, color: INK },
-							children: ch,
-						},
-					}],
-		),
-	);
-	return {
-		type: 'div',
-		props: { style: { position: 'relative', display: 'flex', flexShrink: 0, width: cols * cw, height: lines.length * lh }, children: glyphs },
-	};
-}
-
-/** Home: Miku alone, centered. */
-export function homeOg() {
-	return toPng(frame([img(mikuSvg(MIKU_FULL, WIDTH - 80, HEIGHT - 80))], 'center'));
-}
-
-/** Writing / project: Miku (or an ASCII logo) on the left, title + short description on the right. */
-export function pageOg(title: string, description: string, logo?: LogoName) {
-	const clamp = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
-	const titleSize = logo ? 42 : title.length > 28 ? 50 : 64;
-	const descSize = logo ? 23 : 27;
-	return toPng(
-		frame(
-			[
-				logo ? asciiArt(LOGOS[logo], 400, HEIGHT - 200) : img(mikuSvg(MIKU_CHIBI, 360, HEIGHT - 80)),
-				{
-					type: 'div',
-					props: {
-						style: { display: 'flex', flexDirection: 'column', gap: 24, marginLeft: 72, flex: 1 },
-						children: [
-							{
-								type: 'div',
-								props: {
-									style: { fontSize: titleSize, fontWeight: 600, color: INK, letterSpacing: -2, lineHeight: 1.05 },
-									children: title.toLowerCase(),
-								},
-							},
-							{
-								type: 'div',
-								props: {
-									style: { fontSize: descSize, color: MUTED, lineHeight: 1.35 },
-									children: clamp(description, 150),
-								},
-							},
-						],
-					},
-				},
-			],
-			'flex-start',
-		),
-	);
+/** The preview every page shares: the profile picture next to the name. */
+export async function homeOg() {
+	const name = await pixelText('d3ller', { size: 24, skew: 8, halo: 3 });
+	return toPng({ justifyContent: 'center', gap: 64 }, [
+		await portrait(360, 90),
+		pixels(name, [6, 12]),
+	]);
 }

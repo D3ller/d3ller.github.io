@@ -2,7 +2,12 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --color-muted: #808080;
+  --color-ink: #2e1022;
+  --color-muted: #75505f;
+  --color-hot: #ff1f98;
+  --color-halo: #fcb4d8;
+  --color-echo: #fbd3e7;
+  --color-link: #b8005f;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -12,13 +17,157 @@
   }
 }
 
+:root {
+  --keys: 2rem;
+  --note: linear-gradient(#ff6cbd, #ff57b4 calc(100% - 0.25rem), #e0218a calc(100% - 0.25rem));
+  --note-edge: inset 0 0 0 1px #c4187a;
+  /* Side of the checker tile. One square is tile / 7.6. */
+  --tile: 42rem;
+}
+
+@media (width < 40rem) {
+  :root {
+    --tile: 30rem;
+  }
+}
+
+html {
+  background: #fdf2f7;
+  color: var(--color-ink);
+}
+
+/* The squares lean by atan(3/7), so a 58x58 tile repeats seamlessly. (10, 4) / 58 of a tile is one step along
+   the diagonal: the pattern lands back on itself there, which is all the loop has to travel. */
+.checker {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.checker::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--tile) * -0.2) calc(var(--tile) * -0.2) 0;
+  background: url('../assets/checker.svg') 0 0 / var(--tile) var(--tile);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .checker::before {
+    animation: drift 7s linear infinite;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(calc(var(--tile) * -10 / 58), calc(var(--tile) * -4 / 58));
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-halo);
+}
+
+.link {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.link:hover {
+  color: var(--color-ink);
+}
+
+/* Pixel lettering and icons, back to front. */
+.pixels .echo {
+  fill: var(--color-echo);
+}
+
+.pixels .halo {
+  fill: var(--color-halo);
+}
+
+.pixels .core {
+  fill: var(--color-hot);
+}
+
+a:hover > .pixels .core {
+  fill: var(--color-link);
+}
+
+/* Piano roll panel. Every lane starts with its key. */
+.roll {
+  background: #f1f1ef;
+  box-shadow:
+    0 0 0 1px #fff,
+    0 1px 2px rgb(70 20 45 / 0.3),
+    0 0.5rem 1rem -0.25rem rgb(70 20 45 / 0.35);
+}
+
+.lane {
+  position: relative;
+  padding-inline-start: var(--keys);
+  background: #f1f1ef;
+}
+
+.lane:nth-child(even) {
+  background: #e4e4e2;
+}
+
+.lane::before,
+.lane::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: var(--keys);
+  background: linear-gradient(to right, #cdd6ea, #eef2fb);
+  box-shadow: inset -1px 0 #b9bfcc;
+}
+
+.lane:nth-child(even)::after {
+  inset-block: 18%;
+  inline-size: calc(var(--keys) * 0.62);
+  background: #2c2c30;
+  box-shadow: none;
+}
+
+.lane:nth-child(odd)::after {
+  content: none;
+}
+
+/* The key being played. */
+.lane:has(a:is(:hover, :focus-visible))::before {
+  background: #ffac2e;
+}
+
+.lane:has(a:is(:hover, :focus-visible))::after {
+  background: #d9480f;
+}
+
+.sheet {
+  padding: 1.5rem;
+}
+
+@media (width < 40rem) {
+  .sheet {
+    padding: 1rem;
+  }
+}
+
 /* Long-form text on project and writing pages. Every level is 14px/20px: hierarchy comes from weight and spacing. */
 .article-body {
   font-size: 0.875rem;
   line-height: 1.25rem;
   font-weight: 460;
   letter-spacing: -0.006em;
-  color: #111;
+  color: var(--color-ink);
 }
 
 .article-body > * + * {
@@ -55,6 +204,7 @@
 }
 
 .article-body a {
+  color: var(--color-link);
   text-decoration: underline dotted;
   text-underline-offset: 4px;
 }
@@ -81,15 +231,15 @@
 
 .article-body blockquote {
   padding-inline-start: 1rem;
-  border-inline-start: 2px solid #e5e5e5;
-  color: #555;
+  border-inline-start: 2px solid var(--color-halo);
+  color: var(--color-muted);
 }
 
 .article-body :not(pre) > code {
   font-size: 0.8125rem;
   padding: 0.0625rem 0.25rem;
   border-radius: 0.25rem;
-  background: #f2f2f2;
+  background: #fbdcea;
 }
 
 .article-body pre {
@@ -114,6 +264,6 @@
 }
 
 .article-body hr {
-  border-color: #e5e5e5;
+  border-color: var(--color-halo);
   margin-block: 2rem;
 }

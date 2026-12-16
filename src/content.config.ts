@@ -10,7 +10,6 @@ const writing = defineCollection({
 			description: z.string(),
       pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
-			og: z.enum(['braces']).optional(),
 		}),
 });
 

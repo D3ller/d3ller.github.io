@@ -1,0 +1,32 @@
+---
+import type { ComponentProps } from 'astro/types';
+import PixelText from './PixelText.astro';
+
+interface Props {
+	name: keyof typeof titles;
+}
+
+// Each section has its own lettering. The fourth and fifth spellings are drawn upside down.
+const titles = {
+	work: {
+		label: 'Work',
+		frames: ['WORK', 'w0rk', 'WoRk', 'W0RK', 'WoRK', 'wOrk', 'work'],
+		size: 18,
+		skew: 12,
+	},
+	projects: {
+		label: 'Projects',
+		frames: ['PROJECTS', 'pr0jects', 'PrOjEcTs', 'PR0JECTS', 'PRoJECTS', 'pROj3cts', 'projects'],
+		face: 'gothic',
+		size: 20,
+	},
+	writing: {
+		label: 'Writing',
+		frames: ['writing', 'WR1T1NG', 'wRiTiNg', 'WRITING', 'WRiTiNG', 'Wr1tinG', 'WRITING'],
+		face: 'hand',
+		size: 20,
+	},
+} satisfies Record<string, ComponentProps<typeof PixelText>>;
+---
+
+<PixelText {...titles[Astro.props.name]} flipped={[3, 4]} halo={1} px={[1.5, 2.75]} idle />

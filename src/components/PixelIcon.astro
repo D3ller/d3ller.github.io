@@ -1,0 +1,26 @@
+---
+import { pixelIcon } from '../lib/pixel-art';
+
+interface Props {
+	/** MingCute icon name. */
+	name: string;
+	/** Size of one grid pixel on screen, in CSS px. */
+	px?: [number, number];
+}
+
+const { name, px = [1.25, 1.5] } = Astro.props;
+const { width, height, core, halo, echo } = pixelIcon(name, 18);
+---
+
+<svg
+	class="pixels block"
+	aria-hidden="true"
+	viewBox={`0 0 ${width} ${height}`}
+	preserveAspectRatio="none"
+	shape-rendering="crispEdges"
+	style={`inline-size: ${(width * px[0]) / 16}rem; block-size: ${(height * px[1]) / 16}rem`}
+>
+	<path class="echo" d={echo} />
+	<path class="halo" d={halo} />
+	<path class="core" d={core} />
+</svg>

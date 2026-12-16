@@ -1,0 +1,67 @@
+---
+interface Props {
+	/** Drawn as tiny notes in the top strip, placed by date. */
+	dates?: Date[];
+	/** Keeps the top strip on screen while the panel scrolls. */
+	sticky?: boolean;
+}
+
+const { dates = [], sticky = false } = Astro.props;
+
+const times = dates.map((date) => date.valueOf());
+const first = Math.min(...times);
+const span = Math.max(...times) - first || 1;
+const map = times.map((time, i) => ({
+	x: 2 + ((time - first) / span) * 88,
+	y: times.length > 1 ? (i / (times.length - 1)) * 100 : 50,
+}));
+---
+
+<div class="roll">
+	<div class:list={['strip', { sticky }]} aria-hidden="true">
+		<span class="corner"></span>
+		<span class="map">
+			<slot name="strip">
+				{map.map(({ x, y }) => <i style={`--x: ${x.toFixed(2)}%; --y: ${y.toFixed(2)}%`} />)}
+			</slot>
+		</span>
+	</div>
+	<slot />
+</div>
+
+<style>
+	.strip {
+		display: flex;
+		block-size: 1.25rem;
+		background: #fafaf8;
+		border-block-end: 1px solid #cfcfcc;
+	}
+
+	.strip.sticky {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 10;
+	}
+
+	.corner {
+		flex: none;
+		inline-size: var(--keys);
+		background: var(--color-hot);
+		clip-path: polygon(35% 0, 100% 0, 100% 100%, 0 100%);
+	}
+
+	.map {
+		position: relative;
+		flex: 1;
+		margin-block: 0.375rem;
+	}
+
+	.map i {
+		position: absolute;
+		inset-block-start: var(--y);
+		inset-inline-start: var(--x);
+		inline-size: 8%;
+		block-size: 1px;
+		background: var(--color-hot);
+	}
+</style>

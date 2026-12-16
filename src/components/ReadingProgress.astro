@@ -56,7 +56,7 @@ const chapters = headings.filter((heading) => heading.depth === 2);
 		z-index: 50;
 		font-size: 0.8125rem;
 		font-weight: 490;
-		color: rgb(18 18 18 / 0.82);
+		color: var(--color-ink);
 		transform: translate(-50%, calc(100% + 2rem));
 		visibility: hidden;
 		transition:
@@ -71,7 +71,7 @@ const chapters = headings.filter((heading) => heading.depth === 2);
 
 	.pill,
 	.chapters {
-		background: #fdfdfc;
+		background: #fff5fa;
 		box-shadow:
 			0 0 0 0.5px rgb(0 0 0 / 0.07),
 			0 1px 2px rgb(0 0 0 / 0.04),
@@ -81,7 +81,7 @@ const chapters = headings.filter((heading) => heading.depth === 2);
 	@media (prefers-reduced-transparency: no-preference) {
 		.pill,
 		.chapters {
-			background: rgb(253 253 252 / 0.7);
+			background: rgb(255 245 250 / 0.8);
 			backdrop-filter: blur(12px) saturate(1.8);
 		}
 	}
@@ -102,7 +102,7 @@ const chapters = headings.filter((heading) => heading.depth === 2);
 	}
 
 	button.pill:focus-visible {
-		outline: 2px solid #111;
+		outline: 2px solid var(--color-ink);
 		outline-offset: 2px;
 	}
 
@@ -151,22 +151,22 @@ const chapters = headings.filter((heading) => heading.depth === 2);
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
-		color: rgb(18 18 18 / 0.5);
+		color: var(--color-muted);
 		transition: color 0.13s ease-out;
 	}
 
 	.chapters a:hover {
-		color: #111;
-		background: rgb(0 0 0 / 0.04);
+		color: var(--color-ink);
+		background: var(--color-echo);
 	}
 
 	.chapters a:focus-visible {
-		outline: 2px solid #111;
+		outline: 2px solid var(--color-ink);
 		outline-offset: -2px;
 	}
 
 	.chapters a[aria-current='true'] {
-		color: #111;
+		color: var(--color-ink);
 	}
 
 	.chapters a[aria-current='true']::before {
@@ -192,11 +192,11 @@ const chapters = headings.filter((heading) => heading.depth === 2);
 	}
 
 	.progress-ring-track {
-		stroke: rgb(0 0 0 / 0.16);
+		stroke: var(--color-halo);
 	}
 
 	.progress-ring-value {
-		stroke: #111;
+		stroke: var(--color-hot);
 		stroke-linecap: round;
 		stroke-dasharray: 37.7;
 		stroke-dashoffset: 37.7;

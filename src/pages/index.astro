@@ -1,8 +1,12 @@
 ---
+import type { ComponentProps } from "astro/types";
 import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
 import profilePicture from "../assets/profile-picture.jpeg";
-import FormattedDate from "../components/FormattedDate.astro";
+import PixelText from "../components/PixelText.astro";
+import RollList from "../components/RollList.astro";
+import SectionTitle from "../components/SectionTitle.astro";
+import WorkRoll from "../components/WorkRoll.astro";
 
 import { getCollection } from "astro:content";
 
@@ -17,97 +21,239 @@ const posts = (await getCollection("writing")).sort(
 // The home lists the latest few; the rest live on /project and /writing.
 const HOME_LIMIT = 4;
 
-// Livinweb was two contracts (Apr–Aug 2025, Nov 2025–Feb 2026), shown as one line.
-const work = [
-    { company: "Karibsen", role: "Founder", dates: "2024 – Present" },
-    { company: "Livinweb", role: "Full Stack Developer", dates: "2025 – 2026" },
-    { company: "TADAAAM Studio", role: "Front-end Developer", dates: "2024" },
+// Livinweb was two contracts (Apr–Aug 2025, Nov 2025–Feb 2026), shown as one line of text and two notes.
+const work: ComponentProps<typeof WorkRoll>["jobs"] = [
+    { company: "Karibsen", role: "Founder", dates: "2024 – Present", notes: [["2024-01"]] },
+    { company: "Livinweb", role: "Full Stack Developer", dates: "2025 – 2026", notes: [["2025-04", "2025-08"], ["2025-11", "2026-02"]] },
+    { company: "TADAAAM Studio", role: "Front-end Developer", dates: "2024", notes: [["2024-01", "2024-12"]] },
 ];
 ---
 
 <Layout>
-    <div class="flex flex-col gap-4">
-        <Image
-            class="size-20 rounded-lg"
-            src={profilePicture}
-            alt="d3ller"
-            width={160}
-            height={160}
-            loading="eager"
-        />
-
-        <div>
-            <h1 class="text-xl font-semibold">d3ller</h1>
-
-            <p class="text-muted text-sm">
-                French developer from Bordeaux who enjoys building software and websites, and sometimes Minecraft plugins.
-            </p>
+    <header class="flex w-fit items-center gap-4" data-intro>
+        <div class="avatar">
+            <div class="picture">
+                <Image class="sharp" src={profilePicture} alt="" width={160} height={160} loading="eager" />
+                {/* Twice as wide as tall, so the pixels come out stretched like the lettering's. */}
+                <Image class="coarse" src={profilePicture} alt="" width={20} height={10} fit="fill" format="png" loading="eager" />
+                <Image class="medium" src={profilePicture} alt="" width={40} height={20} fit="fill" format="png" loading="eager" />
+            </div>
         </div>
-    </div>
+        <h1>
+            <PixelText
+                label="d3ller"
+                frames={["D3LLER", "dEl1er", "D3lLeR", "D3LLER", "d3LLeR", "d3LL3r", "dELlEr", "d3ller"]}
+                flipped={[3, 4]}
+                size={24}
+                skew={8}
+                halo={2}
+                px={[1.5, 2.75]}
+            />
+        </h1>
+    </header>
 
-    <section aria-labelledby="work-heading" class="mt-8 text-sm leading-5">
-        <h2 id="work-heading" class="text-muted mb-2">Work</h2>
-        <ul>
-            {work.map((job) => (
-                <li class="flex justify-between gap-4 py-0.75">
-                    <span class="text-[#111]">
-                        {job.company}<span class="text-muted">, {job.role}</span>
-                    </span>
-                    <span class="text-muted shrink-0">{job.dates}</span>
-                </li>
-            ))}
-        </ul>
+    <p class="mt-5 max-w-100 text-sm leading-5">
+        French developer from Bordeaux who enjoys building software and websites, and sometimes Minecraft plugins.
+    </p>
+
+    <section aria-labelledby="work-heading" class="track mt-12 text-sm leading-5">
+        <h2 id="work-heading" class="tag">
+            <SectionTitle name="work" />
+        </h2>
+        <WorkRoll jobs={work} />
     </section>
 
-    <div class="grid gap-12 md:gap-x-10 md:grid-cols-2 mt-12 text-sm leading-5">
-        <section aria-labelledby="projects-heading">
-            <h2 id="projects-heading" class="text-muted mb-2">
-                <a href="/project/" class="hover:text-black">Projects</a>
-            </h2>
+    <section aria-labelledby="projects-heading" class="track mt-14 text-sm leading-5 sm:mr-12">
+        <h2 id="projects-heading" class="tag">
+            <a href="/project/"><SectionTitle name="projects" /></a>
+        </h2>
+        <div class="tilt-right">
             {projects.length > 0 ? (
-                <ul>
-                    {projects.slice(0, HOME_LIMIT).map((project) => (
-                        <li>
-                            <a class="flex justify-between gap-4 py-0.75 text-[#111] hover:text-muted" href={`/project/${project.id}/`}>
-                                <span>{project.data.title}</span>
-                                <span class="text-muted shrink-0">
-                                    <FormattedDate date={project.data.startedDate} format="month" />
-                                </span>
-                            </a>
-                        </li>
-                    ))}
-                </ul>
+                <RollList items={projects.slice(0, HOME_LIMIT).map(({ id, data }) => ({ href: `/project/${id}/`, title: data.title, date: data.startedDate }))} />
             ) : (
                 <p class="text-muted">No projects yet.</p>
             )}
-            {projects.length > HOME_LIMIT && (
-                <a href="/project/" aria-describedby="projects-heading" class="inline-block mt-2 text-muted underline underline-offset-4 hover:text-black">Read more</a>
-            )}
-        </section>
+        </div>
+        {projects.length > HOME_LIMIT && (
+            <a href="/project/" aria-describedby="projects-heading" class="link mt-5 inline-block">Read more</a>
+        )}
+    </section>
 
-        <section aria-labelledby="writing-heading">
-            <h2 id="writing-heading" class="text-muted mb-2">
-                <a href="/writing/" class="hover:text-black">Writing</a>
-            </h2>
+    <section aria-labelledby="writing-heading" class="track mt-12 text-sm leading-5 sm:ml-12">
+        <h2 id="writing-heading" class="tag tag-end">
+            <a href="/writing/"><SectionTitle name="writing" /></a>
+        </h2>
+        <div class="tilt-left">
             {posts.length > 0 ? (
-                <ul>
-                    {posts.slice(0, HOME_LIMIT).map((post) => (
-                        <li>
-                            <a class="flex justify-between gap-4 py-0.75 text-[#111] hover:text-muted" href={`/writing/${post.id}/`}>
-                                <span class="lowercase">{post.data.title}</span>
-                                <span class="text-muted shrink-0">
-                                    <FormattedDate date={post.data.pubDate} format="month" />
-                                </span>
-                            </a>
-                        </li>
-                    ))}
-                </ul>
+                <RollList items={posts.slice(0, HOME_LIMIT).map(({ id, data }) => ({ href: `/writing/${id}/`, title: data.title, date: data.pubDate }))} />
             ) : (
                 <p class="text-muted">No posts yet.</p>
             )}
-            {posts.length > HOME_LIMIT && (
-                <a href="/writing/" aria-describedby="writing-heading" class="inline-block mt-2 text-muted underline underline-offset-4 hover:text-black">Read more</a>
-            )}
-        </section>
-    </div>
+        </div>
+        {posts.length > HOME_LIMIT && (
+            <a href="/writing/" aria-describedby="writing-heading" class="link mt-5 inline-block">Read more</a>
+        )}
+    </section>
 </Layout>
+
+<style>
+    /* The drawing is pure black and white: screening it over magenta swaps the black for magenta. */
+    .avatar {
+        flex: none;
+        inline-size: 5rem;
+        rotate: -3deg;
+        background: var(--color-hot);
+        box-shadow:
+            0 0 0 3px #fff,
+            0 0.5rem 1rem -0.25rem rgb(70 20 45 / 0.35);
+    }
+
+    .picture {
+        position: relative;
+        isolation: isolate;
+        background: var(--color-hot);
+    }
+
+    .picture img {
+        display: block;
+        inline-size: 100%;
+        block-size: 5rem;
+        mix-blend-mode: screen;
+    }
+
+    .picture :is(.coarse, .medium) {
+        position: absolute;
+        inset: 0;
+        visibility: hidden;
+        image-rendering: pixelated;
+    }
+
+    /* Seven steps of 130ms, in time with the name: both are upside down on the fourth and fifth. */
+    @media (prefers-reduced-motion: no-preference) {
+        .picture {
+            animation: turn 910ms step-end;
+        }
+
+        .picture img {
+            animation: invert 910ms step-end;
+        }
+
+        .picture .sharp {
+            animation-name: invert, sharp;
+        }
+
+        .picture .coarse {
+            animation-name: invert, coarse;
+        }
+
+        .picture .medium {
+            animation-name: invert, medium;
+        }
+    }
+
+    @keyframes turn {
+        42.86% {
+            rotate: 180deg;
+        }
+        71.43% {
+            rotate: none;
+        }
+    }
+
+    @keyframes invert {
+        14.29% {
+            filter: invert(1);
+        }
+        28.57% {
+            filter: none;
+        }
+        57.14% {
+            filter: invert(1);
+        }
+        71.43% {
+            filter: none;
+        }
+    }
+
+    /* Out of the way whenever one of the two below is showing. */
+    @keyframes sharp {
+        0% {
+            visibility: hidden;
+        }
+        14.29% {
+            visibility: visible;
+        }
+        28.57% {
+            visibility: hidden;
+        }
+        57.14% {
+            visibility: visible;
+        }
+        71.43% {
+            visibility: hidden;
+        }
+        85.71% {
+            visibility: visible;
+        }
+    }
+
+    @keyframes coarse {
+        0% {
+            visibility: visible;
+        }
+        14.29% {
+            visibility: hidden;
+        }
+        42.86% {
+            visibility: visible;
+        }
+        57.14% {
+            visibility: hidden;
+        }
+    }
+
+    @keyframes medium {
+        28.57% {
+            visibility: visible;
+        }
+        42.86% {
+            visibility: hidden;
+        }
+        71.43% {
+            visibility: visible;
+        }
+        85.71% {
+            visibility: hidden;
+        }
+    }
+
+    /* Section names sit on the edge of their panel. */
+    .tag {
+        position: relative;
+        z-index: 1;
+        inline-size: fit-content;
+        margin-inline-start: -0.5rem;
+    }
+
+    .tag-end {
+        margin-inline: auto -0.5rem;
+        /* Wider spellings grow towards the page, not off its edge. */
+        --anchor: auto 0;
+    }
+
+    .tilt-right {
+        rotate: 1.5deg;
+    }
+
+    .tilt-left {
+        rotate: -1.5deg;
+    }
+</style>
+
+<script>
+    import { replayOnHover } from "../lib/replay";
+
+    // Hovering or tapping the picture or the name plays the intro again.
+    const intro = document.querySelector<HTMLElement>("[data-intro]");
+    if (intro) replayOnHover(intro, [...intro.querySelectorAll<HTMLElement | SVGElement>(".picture, .picture img, .pixel-text svg")]);
+</script>

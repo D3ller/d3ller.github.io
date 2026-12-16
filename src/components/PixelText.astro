@@ -1,0 +1,115 @@
+---
+import { pixelText, type PixelTextOptions } from '../lib/pixel-art';
+
+interface Props extends PixelTextOptions {
+	/** What screen readers get. */
+	label: string;
+	/** Spellings to draw. With several, they flicker through once and settle on the last. */
+	frames?: string[];
+	/** Indexes of the frames drawn upside down. */
+	flipped?: number[];
+	/** Waits for a hover instead of also flickering on load. */
+	idle?: boolean;
+	/** Size of one grid pixel on screen, in CSS px. Taller than wide gives the stretched look. */
+	px?: [number, number];
+	variant?: 'solid' | 'bubble';
+}
+
+const { label, frames = [label], flipped = [], idle = false, px = [2, 5], variant = 'solid', ...options } = Astro.props;
+
+const drawn = await Promise.all(
+	// Every intermediate frame leans a little differently.
+	frames.map((text, i) =>
+		pixelText(text, i === frames.length - 1 ? options : { ...options, skew: (options.skew ?? 0) + [6, -5, 2][i % 3] }),
+	),
+);
+const em = (n: number) => `${n / 16}em`;
+---
+
+<span class:list={['pixel-text pixels', variant]} data-flicker={drawn.length > 1 || undefined} data-idle={idle || undefined} style={`--frames: ${drawn.length}`}>
+	<span class="sr-only">{label}</span>
+	{drawn.map((frame, i) => (
+		<svg
+			aria-hidden="true"
+			viewBox={`0 0 ${frame.width} ${frame.height}`}
+			preserveAspectRatio="none"
+			shape-rendering="crispEdges"
+			class:list={{ flipped: flipped.includes(i), flash: i < drawn.length - 1, rest: drawn.length > 1 && i === drawn.length - 1 }}
+			style={`inline-size: ${em(frame.width * px[0])}; block-size: ${em(frame.height * px[1])}; --i: ${i}`}
+		>
+			<path class="echo" d={frame.echo} />
+			<path class="halo" d={frame.halo} />
+			<path class="core" d={frame.core} />
+		</svg>
+	))}
+</span>
+
+<style>
+	.pixel-text {
+		position: relative;
+		display: inline-block;
+		vertical-align: bottom;
+		font-size: 1rem;
+	}
+
+	svg {
+		display: block;
+		max-inline-size: none;
+	}
+
+	.bubble .halo {
+		fill: var(--color-hot);
+	}
+
+	.bubble .echo {
+		fill: var(--color-halo);
+	}
+
+	.bubble .core {
+		fill: #fff;
+	}
+
+	.flash {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline: var(--anchor, 0 auto);
+		visibility: hidden;
+	}
+
+	.flipped {
+		rotate: 180deg;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.pixel-text:not([data-idle]) .flash {
+			animation: flash 130ms step-end calc(var(--i) * 130ms);
+		}
+
+		.pixel-text:not([data-idle]) .rest {
+			animation: rest calc((var(--frames) - 1) * 130ms) step-end backwards;
+		}
+	}
+
+	@keyframes flash {
+		from {
+			visibility: visible;
+		}
+	}
+
+	@keyframes rest {
+		from {
+			visibility: hidden;
+		}
+	}
+</style>
+
+<script>
+	import { replayOnHover } from '../lib/replay';
+
+	for (const text of document.querySelectorAll<HTMLElement>('[data-flicker]')) {
+		// The home intro replays its name together with the picture.
+		if (text.closest('[data-intro]')) continue;
+		text.addEventListener('pointerenter', () => text.removeAttribute('data-idle'), { once: true });
+		replayOnHover(text, [...text.querySelectorAll('svg')]);
+	}
+</script>

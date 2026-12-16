@@ -1,0 +1,171 @@
+---
+import Roll from './Roll.astro';
+
+interface Props {
+	jobs: {
+		company: string;
+		role: string;
+		dates: string;
+		/** [first month, last month] as YYYY-MM. No last month means it is still going. */
+		notes: [string, string?][];
+	}[];
+}
+
+const { jobs } = Astro.props;
+
+const now = new Date();
+const startYear = Math.min(...jobs.flatMap((job) => job.notes.map(([from]) => Number(from.slice(0, 4)))));
+const years = Array.from({ length: now.getFullYear() - startYear + 1 }, (_, i) => startYear + i);
+
+/** Months since the start of the roll, as a percentage of its length. */
+const at = (month: number) => (month / (years.length * 12)) * 100;
+const monthIndex = (value: string) => {
+	const [year, month] = value.split('-').map(Number);
+	return (year - startYear) * 12 + month - 1;
+};
+const today = (now.getFullYear() - startYear) * 12 + now.getMonth() + now.getDate() / 31;
+---
+
+<div class="work">
+	<Roll>
+		<span slot="strip" class="years">
+			{years.map((year) => <span>{year}</span>)}
+		</span>
+
+		<div class="body" style={`--years: ${years.length}; --today: ${at(today).toFixed(2)}%`}>
+			<ul>
+				{jobs.map((job) => (
+					<li class="lane job">
+						<div class="text">
+							<p class="font-medium">{job.company}</p>
+							<p class="text-muted">{job.role}, {job.dates}</p>
+						</div>
+						<div class="notes" aria-hidden="true">
+							{job.notes.map(([from, to]) => {
+								const start = at(monthIndex(from));
+								const end = at(to ? monthIndex(to) + 1 : today);
+								return <i style={`--start: ${start.toFixed(2)}%; --length: ${(end - start).toFixed(2)}%`} />;
+							})}
+						</div>
+					</li>
+				))}
+			</ul>
+			<div class="playhead" aria-hidden="true"><span></span></div>
+		</div>
+	</Roll>
+</div>
+
+<style>
+	.work {
+		--text: 15.5rem;
+	}
+
+	.years {
+		position: absolute;
+		inset-block: -0.375rem;
+		inset-inline: var(--text) 0;
+		display: flex;
+		font-size: 0.625rem;
+		line-height: 1.25rem;
+		color: var(--color-muted);
+	}
+
+	.years span {
+		flex: 1;
+		padding-inline-start: 0.25rem;
+		border-inline-start: 1px solid #cfcfcc;
+	}
+
+	.body {
+		position: relative;
+	}
+
+	.job {
+		display: grid;
+		grid-template-columns: var(--text) 1fr;
+	}
+
+	.text {
+		padding: 0.5rem 0.75rem;
+		font-size: 0.8125rem;
+		line-height: 1.125rem;
+	}
+
+	.notes {
+		position: relative;
+		background: repeating-linear-gradient(to right, #cfcfcc 0 1px, transparent 1px calc(100% / var(--years)));
+	}
+
+	.notes i {
+		position: absolute;
+		inset-block-start: calc(50% - 0.5rem);
+		inset-inline-start: var(--start);
+		inline-size: var(--length);
+		block-size: 1rem;
+		border-radius: 2px;
+		background: var(--note);
+		box-shadow: var(--note-edge);
+	}
+
+	.playhead {
+		position: absolute;
+		inset-block: 0;
+		inset-inline: calc(var(--keys) + var(--text)) 0;
+		overflow: clip;
+		overflow-clip-margin: 0.5rem;
+		pointer-events: none;
+	}
+
+	.playhead span {
+		position: absolute;
+		inset: 0;
+		translate: var(--today);
+		border-inline-start: 1px solid var(--color-hot);
+	}
+
+	.playhead span::before {
+		content: '';
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-start: -0.28rem;
+		inline-size: 0.5rem;
+		block-size: 0.375rem;
+		background: var(--color-hot);
+		clip-path: polygon(0 0, 100% 0, 50% 100%);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.playhead span {
+			animation: play 2.4s linear;
+		}
+	}
+
+	@keyframes play {
+		from {
+			translate: 0;
+		}
+	}
+
+	/* Narrow screens: the lane goes under the text, on the full width. */
+	@media (width < 40rem) {
+		.work {
+			--text: 0rem;
+		}
+
+		.job {
+			grid-template-columns: 1fr;
+		}
+
+		.text {
+			padding-block-end: 0.25rem;
+		}
+
+		.notes {
+			block-size: 1.75rem;
+		}
+
+		.notes i {
+			inset-block-start: 0.125rem;
+		}
+	}
+</style>

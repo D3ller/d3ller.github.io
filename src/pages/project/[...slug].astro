@@ -1,6 +1,9 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import FormattedDate from '../../components/FormattedDate.astro';
+import PixelText from '../../components/PixelText.astro';
+import ReadingStrip from '../../components/ReadingStrip.astro';
+import Roll from '../../components/Roll.astro';
 import ReadingProgress from '../../components/ReadingProgress.astro';
 import Layout from '../../layouts/Layout.astro';
 
@@ -18,29 +21,34 @@ const { title, short_description, startedDate, github_url } = project.data;
 const { Content, headings } = await render(project);
 ---
 
-<Layout title={title} description={short_description} ogImage={`/og/project/${project.id}.png`}>
-	<a href="/" class="text-sm text-muted underline underline-offset-4 hover:text-black">cd ..</a>
+<Layout title={title} description={short_description}>
+	<a href="/" class="link text-sm">cd ..</a>
 
-	<article class="mt-8" data-article>
-		<header class="mb-4 flex items-baseline justify-between gap-4 text-sm leading-5">
-			<h1 class="font-medium lowercase text-[#111]">{title}</h1>
-			<p class="text-muted shrink-0">
+	<article class="mt-6" data-article>
+		<header class="flex items-end justify-between gap-4 text-sm leading-5">
+			<h1><PixelText label={title} frames={[title.toLowerCase()]} size={20} skew={10} px={[1.5, 2.75]} /></h1>
+			<p class="text-muted shrink-0 pb-2">
 				<FormattedDate date={startedDate} />
 			</p>
 		</header>
 
-		<div class="article-body">
-			<Content />
-		</div>
+		<Roll sticky>
+			<ReadingStrip slot="strip" />
+			<div class="sheet">
+				<div class="article-body">
+					<Content />
+				</div>
 
-		<a
-			href={github_url}
-			target="_blank"
-			rel="noopener"
-			class="mt-8 inline-block text-sm text-muted underline underline-offset-4 hover:text-black"
-		>
-			View on GitHub
-		</a>
+				<a
+					href={github_url}
+					target="_blank"
+					rel="noopener"
+					class="link mt-8 inline-block text-sm"
+				>
+					View on GitHub
+				</a>
+			</div>
+		</Roll>
 	</article>
 
 	<ReadingProgress title={title} headings={headings} />

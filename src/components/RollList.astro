@@ -1,0 +1,46 @@
+---
+import FormattedDate from './FormattedDate.astro';
+import Roll from './Roll.astro';
+
+interface Props {
+	items: { href: string; title: string; date: Date }[];
+}
+
+const { items } = Astro.props;
+---
+
+<Roll dates={items.map((item) => item.date)}>
+	<ul>
+		{items.map(({ href, title, date }) => (
+			<li class="lane">
+				<a class="note-link" {href}>
+					<span class="lowercase">{title}</span>
+					<span class="shrink-0 text-muted"><FormattedDate {date} format="month" /></span>
+				</a>
+			</li>
+		))}
+	</ul>
+</Roll>
+
+<style>
+	.note-link {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.5rem 0.75rem;
+	}
+
+	.note-link:is(:hover, :focus-visible) {
+		background: var(--note);
+		box-shadow: var(--note-edge);
+	}
+
+	.note-link:focus-visible {
+		outline-color: var(--color-ink);
+		outline-offset: -3px;
+	}
+
+	.note-link:is(:hover, :focus-visible) span {
+		color: var(--color-ink);
+	}
+</style>

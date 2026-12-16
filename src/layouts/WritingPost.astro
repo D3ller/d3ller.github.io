@@ -3,31 +3,37 @@ import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import FormattedDate from '../components/FormattedDate.astro';
 import ReadingProgress from '../components/ReadingProgress.astro';
+import ReadingStrip from '../components/ReadingStrip.astro';
+import Roll from '../components/Roll.astro';
 import Layout from './Layout.astro';
 
 type Props = CollectionEntry<'writing'>['data'] & { headings?: MarkdownHeading[] };
 
 const { title, description, pubDate, updatedDate, headings } = Astro.props;
-const ogImage = `/og/writing/${Astro.params.slug}.png`;
 ---
 
-<Layout title={title} description={description} ogImage={ogImage}>
-	<a href="/" class="text-sm text-muted underline underline-offset-4 hover:text-black">cd ..</a>
+<Layout title={title} description={description}>
+	<a href="/" class="link text-sm">cd ..</a>
 
-	<article class="mt-8" data-article>
-		<header class="mb-4 flex items-baseline justify-between gap-4 text-sm leading-5">
-			<h1 class="font-medium lowercase text-[#111]">{title}</h1>
-			<p class="text-muted shrink-0">
-				<FormattedDate date={pubDate} />
-				{updatedDate && (
-					<span> · Updated <FormattedDate date={updatedDate} /></span>
-				)}
-			</p>
-		</header>
+	<article class="mt-6" data-article>
+		<Roll sticky>
+			<ReadingStrip slot="strip" />
+			<div class="sheet">
+				<header class="mb-4 flex items-baseline justify-between gap-4 text-sm leading-5">
+					<h1 class="font-medium lowercase text-ink">{title}</h1>
+					<p class="text-muted shrink-0">
+						<FormattedDate date={pubDate} />
+						{updatedDate && (
+							<span> · Updated <FormattedDate date={updatedDate} /></span>
+						)}
+					</p>
+				</header>
 
-		<div class="article-body">
-			<slot />
-		</div>
+				<div class="article-body">
+					<slot />
+				</div>
+			</div>
+		</Roll>
 	</article>
 
 	<ReadingProgress title={title} headings={headings} />
