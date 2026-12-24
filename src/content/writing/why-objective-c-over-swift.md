@@ -30,11 +30,7 @@ What intrigues me most is the runtime. In Objective-C, a method call is a messag
 
 ## What I'm building with it
 
-Right now I'm working on two projects.
-
-anycast is a kind of Spotlight, inspired by [Raycast](https://www.raycast.com/) and [tinycast](https://tinycast.dev/), but without a JavaScript runtime. I'm learning Cocoa alongside it so I can build richer interfaces.
-
-paper is a clipboard history that doesn't depend on any other app. It pushes me through a good part of AppKit and Foundation.
+Right now I'm working on paper, a clipboard history that doesn't depend on any other app. It pushes me through a good part of AppKit and Foundation, and I'm learning Cocoa alongside it so I can build richer interfaces.
 
 ## What about Swift?
 
